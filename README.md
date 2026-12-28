@@ -1,24 +1,38 @@
 # local-ai-wsl-clock-integrity
 
-**Detecting and diagnosing clock distortion in cross-platform AI infrastructure — a reproducible engineering investigation.**
+**Engineering AI infrastructure for error discovery and knowledge creation — a reproducible investigation of clock distortion across Windows and WSL2.**
 
 [Andre Elan](https://github.com/reasonvoyager) · ReasonVoyager · [Authorship and reuse](#authorship-and-reuse)
 
-A Windows application finished in **1,300.900 seconds**. Inside it, a Python process reported **1,414.419 seconds** of work. How could a part take longer than the whole?
-
-A transcription pipeline gave us a way to test its own timing. We could do it without knowing how fast the GPU should have been.
+A Windows application finished in **1,300.900 seconds**. Inside it, the Python core reported **1,414.419 seconds** of work. How could a part take longer than the whole?
 
 [Read the case study](CASE-STUDY.md) · [See the evidence](observations.csv) · [Check a machine](#check-a-machine)
 
-## A question for the reader
+## Why we built the architecture
 
-Which measurement would you trust? [Start with the three numbers available to the Windows operator](CASE-STUDY.md#which-number-would-you-have-questioned). Then open the record from inside the process.
+We wanted to run several AI models on one machine, even when they needed different software environments or different processors. We also wanted to know which work had succeeded if a later stage failed. Rerunning half an hour of audio to fix the punctuation seemed a poor use of a GPU.
 
-## Why it matters
+**Transcribe & Translate** was the first working application on this local AI platform. A Windows interface supervises a pipeline in Ubuntu under WSL2. Separate workers identify speakers and recognise or translate speech. A further model restores punctuation in a readable copy while preserving the original transcript.
 
-A supervisor uses time to decide whether to wait, retry or terminate work. A timer can move steadily forward at the wrong rate. Two processes that consult the same adjusted clock can agree on the wrong answer.
+The wider ambition is to support systems in which several agents propose, criticise and revise explanations. The transcription pipeline gave us a practical way to explore a question that such systems will face.
 
-Our contribution is a worked investigation and a small way to check elapsed time across the Windows–Linux boundary. Earlier investigators documented the WSL issue and its workaround. [Prior work and configuration guidance](CASE-STUDY.md#prior-work-and-configuration-guidance) explain the overlap.
+**How can a supervisor discover an error in the instruments it uses to judge the work?**
+
+## A successful run with an impossible duration
+
+The application produced both files. They passed their integrity checks. Windows measured how long it waited for the child process, and Python measured the work inside it. Had Windows simply repeated Python’s figure, the two reports would have agreed perfectly.
+
+We had no reliable benchmark for that recording. We did know that the inner operation had to fit inside the lifetime of the process that contained it. [Comparing those records](CASE-STUDY.md#which-number-would-you-have-questioned) gave us a way to recognise an error before we knew which measurement to trust.
+
+Three Linux timers subsequently agreed with one another while advancing about 10% faster than the Windows reference. Two Python functions consulted the very same clock. A supervisor relying on that clock could terminate healthy work early. No such timeout occurred in this run.
+
+## What became cheaper to investigate?
+
+One transcription took over twenty minutes. Once we suspected that the timers advanced at different rates, we could test that explanation in about 28 seconds without loading a model. Establishing that the clocks had settled after an intervention took longer. The [four-minute diagnostic](#check-a-machine) incorporates what we learnt from that second experiment.
+
+This is the sense in which we are interested in **engineering for knowledge creation**. Can one investigation leave behind a test that makes a different problem cheaper for someone else to solve? The [case study proposes a way to measure that benefit](CASE-STUDY.md#would-this-approach-make-error-discovery-cheaper-at-scale), including the cost of false alarms.
+
+Earlier investigators documented the WSL issue and its workaround. We describe [their findings](CASE-STUDY.md#prior-work-and-configuration-guidance), the design decisions that exposed the discrepancy in our application, and the limits of what our observations establish.
 
 ## Check a machine
 

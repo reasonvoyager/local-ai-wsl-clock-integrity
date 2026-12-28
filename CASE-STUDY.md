@@ -26,23 +26,39 @@ It exceeded it by **117.519 seconds**.
 
 That gave us a test we could use without knowing how fast the GPU should be. An unexpectedly difficult recording could explain a long wait. It could never make the enclosing process finish before its own work was done.
 
-## Why the evidence existed
+## Why we built the architecture this way
 
-Transcribe & Translate was the first working application on a local AI platform under validation. We wanted to run models with different dependencies on the hardware available, supervise their execution from Windows and retain enough evidence to investigate failures. We had no plan to investigate operating-system clocks.
+Imagine that the speaker identification stage succeeds, speech recognition fails and a second attempt produces a transcript. Which speakers belong to which recording? Which attempt produced the file on the desktop? What would justify reusing the first result?
 
-| Design decision | Original purpose | What it let us question |
+Those were the kinds of questions we had in mind when we designed the platform. Our first application, Transcribe & Translate, had to coordinate models with different dependencies across Windows and Ubuntu. We wanted to change a worker without rebuilding the entire application, and to preserve useful work when a later stage failed.
+
+Each request specified the work to be done. Workers reported what actually ran. The application kept evidence linking each result to a particular invocation. That distinction between a request and its execution mattered even on a successful run. Asking for an AMD device, for instance, would be weak evidence that the computation had taken place on one.
+
+### Why the evidence existed
+
+| Engineering problem | Design decision | What we could investigate |
 |---|---|---|
-| A Windows interface launches an Ubuntu process under WSL2 | Give the operator a familiar interface while using Linux model runtimes | Did the duration measured inside Linux fit inside the process lifetime measured by Windows? |
-| Each layer measures its own work | Separate the operator's wait from orchestration and model time | Would the two measurements still agree if the guest timer changed rate? |
-| Separate workers report the device used, execution stage and outcome | Locate slow or failed stages and limit what has to be retried | Was the time attributed to a particular worker credible? |
-| Run and dispatch identifiers connect results, telemetry and receipts | Avoid accepting the wrong output or confusing separate attempts | Were we comparing the same operation? |
-| Original and readable outputs have separate integrity records | Preserve the source result while improving readability | Which conclusions about the run survived the timing discrepancy? |
+| Different models require different dependencies | Isolate model runtimes and give each worker an explicit task | Can we reproduce the anomaly with that worker removed? |
+| Available hardware varies | Record the actual device and outcome for each stage | Which comparisons involve the same hardware? |
+| A slow response could originate anywhere in the pipeline | Measure the enclosing process in Windows and the core in Linux | Does the reported inner duration fit inside the outer one? |
+| A retry can mix evidence from different attempts | Bind outputs and receipts to run and dispatch identifiers | Do the two measurements describe the same invocation? |
+| Repeating expensive work can obscure the original failure | Allow a bounded recognition retry using validated speaker results | Which stages succeeded and which need another attempt? |
+| Improving readability can change the evidence under review | Retain separate original and punctuated files with integrity records | Can we examine what recognition produced before further processing? |
+| An investigation can outlast the session in which it began | Preserve unresolved observations in an engineering log and handover | Was there an earlier discrepancy we could revisit? |
 
 The full run used AMD for speaker diarisation and speech recognition, with retry off. CPU and NVIDIA paths had been exercised in separate tests. The platform supported bounded recovery, but no retry was needed to explain these numbers.
 
 There is a small design choice here worth making explicit. Windows could have displayed the elapsed time supplied by Python. The two screens would then have agreed perfectly, even with the fault present. Separate environments made another observation possible. Measuring at both boundaries and keeping both readings made the disagreement visible.
 
 The investigation was human-led. The application recorded the evidence. It did not automatically diagnose the contradiction. File checks established that the outputs were the ones produced by this run. They could establish neither the quality of the transcription nor the accuracy of the stopwatch.
+
+### The cost of discovering that we are wrong
+
+Suppose we had retained only the final transcript and one duration. We could still have timed another run. But a different duration on the second attempt would have left us asking whether the workload, the machine or the timing mechanism had changed. We could never have gone back and measured the original process from outside.
+
+Keeping both observations let us ask a more discriminating question. If a slow recognition model were the whole explanation, the discrepancy should disappear when we removed the model. If the guest timer were advancing too fast, the discrepancy should persist even on an otherwise idle machine. Those explanations made different predictions about a cheap experiment.
+
+There is a cost to collecting and interpreting evidence. A useful design question for the next application is **which observation, if omitted now, would be impossible to reconstruct once the process exits?**
 
 ## An earlier clue we left open
 
