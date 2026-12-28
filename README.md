@@ -42,7 +42,7 @@ As a system takes on more work, can we keep down the cost of finding an error an
 
 These are open questions. We describe [which earlier conclusions need review](CASE-STUDY.md#which-conclusions-need-reconsideration) and [what might happen if a faulty timer could stop a worker](CASE-STUDY.md#when-a-measurement-acquires-operational-authority).
 
-**Forthcoming in ReasonVoyager** · *When Three Clocks Agree and All Three Are Wrong* — Can we engineer AI systems that make knowledge creation more efficient?
+**Companion essay in ReasonVoyager** · [When Three Clocks Agree and All Three Are Wrong](https://reasonvoyager.substack.com/p/when-three-clocks-agree-and-all-three) — Can we engineer AI systems that make knowledge creation more efficient?
 
 Earlier investigators documented the WSL issue and its workaround. We describe [their findings](CASE-STUDY.md#prior-work-and-configuration-guidance), the design decisions that exposed the discrepancy in our application, and the limits of what our observations establish.
 

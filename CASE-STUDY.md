@@ -180,6 +180,8 @@ Keep time budgets comparable. Count missed faults, false alarms and unnecessary 
 
 ### Related writing
 
+In [When Three Clocks Agree and All Three Are Wrong](https://reasonvoyager.substack.com/p/when-three-clocks-agree-and-all-three) (ReasonVoyager, 28 December 2026), I ask what this investigation taught us about making the next error easier for someone else to find.
+
 [The Falsification Engine](https://reasonvoyager.substack.com/p/the-falsification-engine-engineering) explores how to find useful tests when the right answer is unknown. [AI Enterprise as Knowledge Creation](https://reasonvoyager.substack.com/p/ai-enterprise-as-knowledge-creation) asks which problems become worth attempting when experimentation becomes cheaper.
 
 ## Prior work and configuration guidance
