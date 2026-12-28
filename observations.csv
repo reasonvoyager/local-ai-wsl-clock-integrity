@@ -1,0 +1,6 @@
+window,windows_stopwatch_s,python_perf_s,linux_raw_s,worst_interval_percent,max_utc_offset_ms,max_selected_round_trip_ms,relative_changes_over_20ms
+initial_no_inference,27.648409,30.413286,27.648441,,,,
+temporary_pause_scored,120.508118,120.508159,120.508164,0.000988,14.385,0.410,0
+after_restart_scored,120.509965,120.509932,,0.000236,12.244,0.323,0
+after_resume_scored,120.474355,120.474352,,0.000324,14.067,0.384,0
+standalone_2026_12_28_scored,120.035630,120.035652,120.035668,0.000582,15.119,0.439,0

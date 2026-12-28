@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "Please cite this work and identify the release tag or commit you used. For the case study, include its title as well."
+type: software
+title: "local-ai-wsl-clock-integrity"
+authors:
+  - family-names: "Elan"
+    given-names: "Andre"
+abstract: >-
+  A read-only Python diagnostic and engineering case study examining how
+  Windows and WSL2 measurements exposed a clock-rate discrepancy during
+  validation of a local AI transcription pipeline.
+keywords:
+  - WSL2
+  - Python
+  - timekeeping
+  - reproducibility
+  - observability
