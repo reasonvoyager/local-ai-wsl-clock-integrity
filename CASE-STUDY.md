@@ -22,7 +22,7 @@ Now open the record kept inside the child process. The Python core reported **1,
 
 We had no reliable prediction of how long this particular transcription ought to take. We did know something about the order of events. Windows launched the child before the core began work, and the child could only finish after the core returned. For the same run, with correctly measured durations on a common scale, the inner interval must fit inside the outer one.
 
-It exceeded it by **117.519 seconds**.
+The reported inner duration exceeded the outer one by **117.519 seconds**.
 
 That gave us a test we could use without knowing how fast the GPU should be. An unexpectedly difficult recording could explain a long wait. It could never make the enclosing process finish before its own work was done.
 
@@ -66,7 +66,7 @@ On 18 December a shorter run had already left us with two different durations. P
 
 Nine days later, the longer run violated the ordering constraint. We could go back to earlier records and ask whether timing differences predated this workload. We could not recover the precise clock behaviour of those earlier runs. Nor can we establish that both discrepancies had the same cause.
 
-The distinction matters for anyone turning this investigation into a check. A duration that exceeds its enclosing interval is a useful alarm. A duration that fits inside it can still be wrong.
+The distinction matters for anyone turning this investigation into a check. A duration that exceeds its enclosing interval is a useful alarm. A duration that fits inside it can still be wrong. A single clock that never goes backwards will preserve the relationship even if it runs twice as fast as it should. With two clocks, a slow inner clock could make the calculation appear to fit even more comfortably. This is why the diagnostic compares rates directly, in both directions.
 
 ## Remove the models
 
@@ -81,6 +81,8 @@ On Ubuntu 24.04, WSL 3.0.5.0, kernel 6.18.58.1-microsoft-standard-WSL2 and Pytho
 | Python perf_counter | 30.413286 |
 | Python monotonic | 30.413286 |
 | Linux CLOCK_BOOTTIME | 30.413286 |
+
+[Download the seven readings](initial-clock-comparison.csv) from 27 December 2026. Each row is a total over the same six intervals. To check the rate discrepancy, divide the Python performance counter total by the Windows Stopwatch total, subtract one and express the result as a percentage.
 
 The adjusted elapsed rate exceeded the Windows reference by 10.0001%. Both Python calls used CLOCK_MONOTONIC here. Boot time shared the adjustment during this awake interval. Those three readings supplied little independent corroboration.
 
@@ -119,9 +121,46 @@ Windows Stopwatch measured 120.035630 s. Python performance and monotonic timers
 
 The final row of [observations.csv](observations.csv) records this separate test. Empty cells in earlier rows indicate unreported values. The SHA-256 digest of the tested script included here is `725b71491d4130d701f42a2447722e04f8f98d02a9e8d7c3835a977db47ad992`.
 
+## When a measurement acquires operational authority
+
+**Thought experiment.** Our transcription completed without a timeout. Now imagine a supervisor that stops any worker whose timer reaches 120 minutes. Suppose the timer advances at 1.10 times the reference rate throughout. It will intervene after 120 / 1.10 ≈ 109.09 minutes of reference time.
+
+| Question | Worker A | Worker B |
+|---|---:|---:|
+| How long would the job take if allowed to finish? | 115 min | 125 min |
+| How much time was intended? | 120 min | 120 min |
+| How much time did the worker get? | 109.09 min | 109.09 min |
+| What did the supervisor record? | Timeout | Timeout |
+| Would the worker meet the intended deadline? | Yes | No |
+
+We know the first row because we invented the example. The supervisor never gets to see it. Repeating the trial under identical conditions produces two more timeouts. Neither record tells us whether the worker would have finished in the missing eleven minutes.
+
+Where it is safe to do so, keep the same two-hour limit and enforce it with an independently checked timer. Let the supervisor record when it **would** have stopped each worker. In this example it recommends stopping both at 109.09 minutes. A finishes at 115 minutes. B is still running at 120 minutes and is stopped. We can now distinguish the workers without ever learning that B would have taken exactly 125 minutes.
+
+The design question is whether we can test a supervisor’s judgement before granting it the authority to remove the evidence that could contradict it. This trial is a proposal for a future supervisor. The clock diagnostic neither launches nor terminates application workers.
+
+## Which conclusions need reconsideration?
+
+Correcting the rate today leaves the earlier records exactly as they were. To decide what to reopen, ask which conclusion could change if the elapsed times were wrong.
+
+| Claim or decision | What the clock finding changes |
+|---|---|
+| The run produced two transcript files. | The files and their recorded identities still support this. |
+| The delivered copies matched their recorded hashes. | The comparison uses file contents. A rate error does not invalidate it. |
+| Diarisation and speech recognition used AMD hardware. | The worker device records still stand. The punctuation model ran separately on the CPU. |
+| All 287 recognition segments were assigned to speakers. | The count stands. Whether each assignment was correct remains a separate question. |
+| The core took exactly 1,414.419 real seconds. | Retain the figure as a timer reading. The true duration cannot be reconstructed from the later rate sample. |
+| One model beat another in a benchmark. | For any such comparison, establish which timer measured each run and whether its rate changed. |
+| A 7,200-second budget gave the worker two real hours. | This depends on the timer rate over the run. The thought experiment illustrates the potential consequence. |
+| The discrepancy on 18 December had the same cause. | Reopen the question. The earlier records do not establish the cause. |
+
+Consider a hypothetical choice between two models timed at 95 and 100 seconds. A common constant multiplier preserves their ranking. If only the second run was timed with a clock running 10% fast, its 100 indicated seconds correspond to about 90.91 reference seconds. The choice reverses. Without evidence about the rates during those runs, we cannot tell which ranking to trust.
+
+A useful future supervisor would trace a disputed measurement to the comparisons that used it and then to the decisions those comparisons influenced. It could flag a hardware purchase for review while leaving a file integrity check alone. We have not automated that investigation.
+
 ## What could the next application inherit?
 
-The original question was expensive to repeat. It involved a recording, two models, a GPU, a user interface and more than twenty minutes of waiting. Once the question became “Does the guest timer advance at the same rate as the host timer?”, the recording and both models could be removed. The first comparison took about 28 seconds of host time. The longer recovery check answered a different question about stability.
+Repeating the original application run involved a recording, GPU-based speaker diarisation and speech recognition, a separate CPU punctuation model, a Windows interface and more than twenty minutes of waiting. Once the question became “Does the guest timer advance at the same rate as the host timer?”, the recording and all three models could be removed. The first comparison took about 28 seconds of host time. The longer recovery check answered a different question about stability.
 
 That reduction is where an explanation earns its keep. A colleague investigating a scheduler can now challenge the same assumption without our models, recordings or hardware. A colleague using another operating system can borrow the interval test even if this particular utility will not run there.
 
@@ -133,9 +172,11 @@ For a future system supervising several agents, consider a worker that times out
 
 We have shown one way to turn an awkward observation into a reusable experiment. We have no controlled estimate of how much engineering time this architecture saves.
 
-One way to find out would be to give comparable teams the same set of incidents, including healthy runs, slow workers, mismatched records and clock-rate errors. Give one group ordinary application summaries and the other the additional paired measurements and run identities. Keep the tasks and time budgets comparable. Ask each team to identify the cause and predict the result of a follow-up test. Then give another team a new workload and access to the first team's findings.
+1. **Discovery.** Give comparable teams a mixture of slow workers, mismatched records, distorted clocks and healthy runs. Compare ordinary summaries with paired measurements and run identities. Ask each team to predict the result of a follow-up test before seeing it.
+2. **Reuse.** Give new investigators a different application with intermittent timeouts. Does this diagnostic help more than a short note pointing to earlier reports? Include the time spent pursuing false leads.
+3. **Reach.** Give the next team healthy clocks and a retry that silently uses output from the wrong attempt. Do the retained records help them identify the mix-up? The clock check alone should pass. The test here is of the wider architecture.
 
-Measure time to a correct explanation, missed faults, false alarms, unnecessary reruns and the cost of collecting and reviewing the evidence. Can the second team solve a related problem more cheaply? If additional records merely produce more investigations while the same mistakes recur, the design has failed an important test.
+Keep time budgets comparable. Count missed faults, false alarms and unnecessary reruns alongside time to a correct explanation. Include the cost of providing and reviewing the evidence. If the extra records merely produce more investigations while the same mistakes recur, the design has failed an important test.
 
 ### Related writing
 

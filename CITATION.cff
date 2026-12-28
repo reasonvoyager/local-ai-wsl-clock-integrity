@@ -1,6 +1,7 @@
 cff-version: 1.2.0
 message: "Please cite this work and identify the release tag or commit you used. For the case study, include its title as well."
 type: software
+repository-code: "https://github.com/reasonvoyager/local-ai-wsl-clock-integrity"
 title: "local-ai-wsl-clock-integrity"
 authors:
   - family-names: "Elan"

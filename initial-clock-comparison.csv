@@ -1,0 +1,8 @@
+date,interval_count,clock,elapsed_seconds
+2026-12-27,6,Windows Stopwatch,27.648409
+2026-12-27,6,Windows UTC,27.641228
+2026-12-27,6,Linux CLOCK_MONOTONIC_RAW,27.648441
+2026-12-27,6,Linux UTC,27.405678
+2026-12-27,6,Python perf_counter,30.413286
+2026-12-27,6,Python monotonic,30.413286
+2026-12-27,6,Linux CLOCK_BOOTTIME,30.413286

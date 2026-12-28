@@ -6,7 +6,7 @@
 
 A Windows application finished in **1,300.900 seconds**. Inside it, the Python core reported **1,414.419 seconds** of work. How could a part take longer than the whole?
 
-[Read the case study](CASE-STUDY.md) · [See the evidence](observations.csv) · [Check a machine](#check-a-machine)
+[Read the case study](CASE-STUDY.md) · [Compare the seven readings](initial-clock-comparison.csv) · [See the recovery measurements](observations.csv) · [Check a machine](#check-a-machine)
 
 ## Why we built the architecture
 
@@ -30,7 +30,19 @@ Three Linux timers subsequently agreed with one another while advancing about 10
 
 One transcription took over twenty minutes. Once we suspected that the timers advanced at different rates, we could test that explanation in about 28 seconds without loading a model. Establishing that the clocks had settled after an intervention took longer. The [four-minute diagnostic](#check-a-machine) incorporates what we learnt from that second experiment.
 
-This is the sense in which we are interested in **engineering for knowledge creation**. Can one investigation leave behind a test that makes a different problem cheaper for someone else to solve? The [case study proposes a way to measure that benefit](CASE-STUDY.md#would-this-approach-make-error-discovery-cheaper-at-scale), including the cost of false alarms.
+## Beyond the clock — engineering for epistemic scalability
+
+We can correct a clock once. How many decisions made using it should we reconsider? A benchmark may need to be rerun. A verified file copy can stand. The difference depends on what each conclusion required us to assume about time.
+
+As a system takes on more work, can we keep down the cost of finding an error and tracing its consequences? The [case study proposes three tests](CASE-STUDY.md#would-this-approach-make-error-discovery-cheaper-at-scale).
+
+1. Can an investigator explain a fault more cheaply with independently collected measurements tied to the same run?
+2. Can a second team reuse the explanation to investigate a related problem?
+3. Can the same design help that team discover a different kind of error that nobody anticipated?
+
+These are open questions. We describe [which earlier conclusions need review](CASE-STUDY.md#which-conclusions-need-reconsideration) and [what might happen if a faulty timer could stop a worker](CASE-STUDY.md#when-a-measurement-acquires-operational-authority).
+
+**Forthcoming in ReasonVoyager** · *When Three Clocks Agree and All Three Are Wrong* — Can we engineer AI systems that make knowledge creation more efficient?
 
 Earlier investigators documented the WSL issue and its workaround. We describe [their findings](CASE-STUDY.md#prior-work-and-configuration-guidance), the design decisions that exposed the discrepancy in our application, and the limits of what our observations establish.
 
@@ -67,7 +79,7 @@ Run the synthetic tests from this directory with `python3 -B test_check.py`. The
 
 For a real comparison, retain the first report, note WSL and Ubuntu versions, and repeat under comparable conditions after any independently approved configuration change. To check recovery after sleep, begin a fresh observation after waking. Avoid sleeping during a measurement.
 
-The historical observations are selected summaries. No audio, transcripts, personal paths or machine identifiers are included.
+[Initial comparison](initial-clock-comparison.csv) contains the seven elapsed totals from the original experiment. [Observations](observations.csv) contains selected totals and screening results from that experiment and the follow-up checks. The two files share the same initial observation. Blank cells mean the values were not reported. No audio, transcripts, personal paths or machine identifiers are included.
 
 ## Authorship and reuse
 
